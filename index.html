@@ -881,24 +881,29 @@
   <script>
     // Dynamic PWA Manifest so single-file GitHub Pages works as installable app
     (function setupPWA() {
-      const manifest = {
-        name: "ClearRead AI — പേഴ്സണൽ റീഡിംഗ് അസിസ്റ്റന്റ്",
-        short_name: "ClearRead AI",
-        start_url: ".",
-        display: "standalone",
-        background_color: "#0F141D",
-        theme_color: "#1D4ED8",
-        icons: [{
-          src: "data:image/svg+xml;base64," + btoa(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#1D4ED8"/><text x="96" y="122" font-size="92" text-anchor="middle">🎧</text></svg>`),
-          sizes: "192x192",
-          type: "image/svg+xml"
-        }]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
+      try {
+        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="44" fill="#1D4ED8"/><path d="M52 104v-8a44 44 0 0 1 88 0v8" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round"/><rect x="40" y="98" width="22" height="42" rx="10" fill="#FFFFFF"/><rect x="130" y="98" width="22" height="42" rx="10" fill="#FFFFFF"/></svg>`;
+        const manifest = {
+          name: "ClearRead AI — പേഴ്സണൽ റീഡിംഗ് അസിസ്റ്റന്റ്",
+          short_name: "ClearRead AI",
+          start_url: ".",
+          display: "standalone",
+          background_color: "#0F141D",
+          theme_color: "#1D4ED8",
+          icons: [{
+            src: "data:image/svg+xml;base64," + btoa(iconSvg),
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {
+        console.warn('Manifest setup skipped:', e);
+      }
     })();
 
     // State
@@ -952,6 +957,9 @@
       // Preload voices on Android Chrome
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => {
+          window.speechSynthesis.getVoices();
+        };
       }
     }
 
